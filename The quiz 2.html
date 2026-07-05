@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dr. Syama Prasad Mookerjee Quiz</title>
+    <style>
+        :root {
+            --bg-color: #0d1117;
+            --container-bg: #161b22;
+            --border-color: #30363d;
+            --text-main: #c9d1d9;
+            --text-muted: #8b949e;
+            --accent-blue: #58a6ff;
+            --accent-green: #238636;
+            --accent-green-hover: #2ea043;
+            --error-red: #da3637;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background-color: var(--container-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            width: 100%;
+            max-width: 650px;
+            padding: 32px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #f0f6fc;
+            text-align: center;
+        }
+
+        .subtitle {
+            font-size: 14px;
+            color: var(--text-muted);
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        /* Forms & Inputs */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 10px 12px;
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            color: var(--text-main);
+            font-size: 14px;
+            outline: none;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 0 3px rgba(88,166,255,0.3);
+        }
+
+        .btn {
+            background-color: var(--accent-green);
+            color: #ffffff;
+            padding: 12px 20px;
+            border: 1px solid rgba(240,246,252,0.1);
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            width: 100%;
+            transition: background 0.2s;
+        }
+
+        .btn:hover {
+            background-color: var(--accent-green-hover);
+        }
+
+        .btn:disabled {
+            background-color: #213527;
+            color: #8b949e;
+            cursor: not-allowed;
+        }
+
+        /* Quiz UI */
+        .progress-container {
+            background-color: var(--bg-color);
+            border-radius: 10px;
+            height: 8px;
+            width: 100%;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            background-color: var(--accent-blue);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 15px;
+        }
+
+        .question-text {
+            font-size: 18px;
+            font-weight: 500;
+            margin-bottom: 20px;
+            line-height: 1.5;
+            color: #f0f6fc;
+        }
+
+        .options-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 14px;
+            text-align: left;
+            color: var(--text-main);
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+            width: 100%;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--text-muted);
+            background-color: #1f242c;
+        }
+
+        .option-btn.correct {
+            background-color: rgba(35, 134, 54, 0.2) !important;
+            border-color: var(--accent-green) !important;
+            color: #3fb950;
+        }
+
+        .option-btn.wrong {
+            background-color: rgba(218, 54, 55, 0.2) !important;
+            border-color: var(--error-red) !important;
+            color: #f85149;
+        }
+
+        /* Report Card styling */
+        .report-card {
+            border: 2px dashed var(--border-color);
+            padding: 24px;
+            border-radius: 6px;
+            background-color: #0d1117;
+            margin-bottom: 20px;
+        }
+
+        .report-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .report-row:last-child {
+            border-bottom: none;
+        }
+
+        .score-big {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--accent-blue);
+            text-align: center;
+            margin: 15px 0;
+        }
+
+        .status-msg {
+            text-align: center;
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Dr. Syama Prasad Mookerjee Quiz</h1>
+    <p class="subtitle">A 50-Question Commemorative Academic Session</p>
+
+    <!-- SCREEN 1: WELCOME & REGISTRATION -->
+    <div id="screen-welcome" class="screen active">
+        <div class="form-group">
+            <label for="username">Enter Your Full Name to Start:</label>
+            <input type="text" id="username" placeholder="e.g. Rahul Das" autocomplete="off">
+        </div>
+        <button id="start-btn" class="btn" disabled>Begin Assessment</button>
+    </div>
+
+    <!-- SCREEN 2: ACTIVE QUIZ DEVICE -->
+    <div id="screen-quiz" class="screen">
+        <div class="quiz-header">
+            <span id="question-number">Question 1 of 50</span>
+            <span id="timer">Time: 00:00</span>
+        </div>
+        <div class="progress-container">
+            <div id="progress-bar" class="progress-bar"></div>
+        </div>
+        <div id="question-text" class="question-text">Loading question...</div>
+        <div id="options-container" class="options-list"></div>
+    </div>
+
+    <!-- SCREEN 3: REPORT CARD & DISPATCH -->
+    <div id="screen-report" class="screen">
+        <div class="report-card">
+            <h2 style="text-align: center; margin-bottom: 15px; color: #f0f6fc;">Performance Certificate</h2>
+            <div class="report-row">
+                <span>Candidate Name:</span>
+                <strong id="card-name" style="color: #f0f6fc;">-</strong>
+            </div>
+            <div class="report-row">
+                <span>Total Evaluated Questions:</span>
+                <span>50</span>
+            </div>
+            <div class="score-big" id="card-score">0 / 50</div>
+            <div class="report-row">
+                <span>Accuracy Percentage:</span>
+                <strong id="card-percentage">-</strong>
+            </div>
+            <div class="report-row">
+                <span>Time Spent:</span>
+                <span id="card-time">-</span>
+            </div>
+        </div>
+        <div class="status-msg" id="delivery-status">Sending report card securely to administrator inbox...</div>
+    </div>
+</div>
+
+<script>
+    // --- 50 INDIVIDUAL, COMPLETELY UNIQUE QUESTIONS ---
+    const questions = [
+        { q: "In which year was Dr. Syama Prasad Mookerjee born?", o: ["1897", "1901", "1905", "1911"], a: 1 },
+        { q: "Which university saw him become its youngest ever Vice-Chancellor?", o: ["University of Delhi", "Jadavpur University", "University of Calcutta", "Visva-Bharati University"], a: 2 },
+        { q: "Dr. Mookerjee served as India's first Federal Minister for which specific portfolio?", o: ["Finance", "Education", "Industry and Supply", "Law and Justice"], a: 2 },
+        { q: "Which political organization did Dr. Mookerjee found in October 1951?", o: ["Swatantra Party", "Bharatiya Jana Sangh", "Hindu Mahasabha", "Ram Rajya Parishad"], a: 1 },
+        { q: "Against which historic pact did Dr. Mookerjee resign from the Union Cabinet in 1950?", o: ["Liaquat-Nehru Pact", "Gandhi-Irwin Pact", "Simla Accord", "Poona Pact"], a: 0 },
+        { q: "What specific legal status did Dr. Mookerjee vehemently oppose regarding Jammu & Kashmir?", o: ["Article 370 Special Autonomy", "Line of Control demarkation", "Presidential Rule rules", "Instrument of Accession terms"], a: 0 },
+        { q: "In which major Indian metropolis was Dr. Mookerjee born?", o: ["Dacca", "Calcutta", "Patna", "Bombay"], a: 1 },
+        { q: "Who was his highly distinguished father, an eminent jurist and Vice-Chancellor?", o: ["Sir Asutosh Mookerjee", "Justice Sambhunath Pandit", "Sir Gurudas Banerjee", "Hariprasad Shastri"], a: 0 },
+        { q: "In which year did he pass away while being held in detention in Kashmir?", o: ["1950", "1953", "1956", "1962"], a: 1 },
+        { q: "Dr. Mookerjee entered active politics in 1929 by representing which constituency?", o: ["Calcutta University Constituency", "Hooghly Rural", "Bengal Chamber of Commerce", "Presidency Division"], a: 0 },
+        { q: "From which prestigious college did Dr. Mookerjee secure his graduation in English?", o: ["St. Xavier's College", "Presidency College", "Scottish Church College", "Sanskrit College"], a: 1 },
+        { q: "In what year did Dr. Mookerjee become the Vice-Chancellor of Calcutta University?", o: ["1930", "1934", "1938", "1942"], a: 1 },
+        { q: "Dr. Mookerjee went abroad to study law at which prominent London institution?", o: ["Lincoln's Inn", "Inner Temple", "Gray's Inn", "Middle Temple"], a: 0 },
+        { q: "Who was the Prime Minister of India when Dr. Mookerjee served in the first Cabinet?", o: ["Lal Bahadur Shastri", "Jawaharlal Nehru", "Sardar Patel", "Dr. Rajendra Prasad"], a: 1 },
+        { q: "Dr. Mookerjee served as the working president of which prominent organization from 1940 to 1944?", o: ["Indian National Congress", "All India Hindu Mahasabha", "Rashtriya Swayamsevak Sangh", "Ghadar Party"], a: 1 },
+        { q: "In which dynamic coalition ministry of Bengal did Dr. Mookerjee serve as Finance Minister?", o: ["Fazlul Huq Ministry", "Khawaja Nazimuddin Ministry", "Suhrawardy Ministry", "B.C. Roy Ministry"], a: 0 },
+        { q: "What was the name of Dr. Mookerjee's mother, who was deeply religious?", o: ["Lady Jogamaya Devi", "Sarada Devi", "Kadambini Devi", "Swarnakumari Devi"], a: 0 },
+        { q: "Which slogan is famously associated with Dr. Mookerjee's movement on Jammu and Kashmir?", o: ["Ek desh mein do pradhan, do vidhan, do nishan nahi chalenge", "Jai Jawan Jai Kisan", "Vande Mataram", "Satyamev Jayate"], a: 0 },
+        { q: "Which landmark research institute did Dr. Mookerjee support expanding while serving as Minister of Industry?", o: ["CSIR Laboratories", "IISc Bangalore", "TIFR", "DRDO"], a: 0 },
+        { q: "In which state is the famous Dr. Syama Prasad Mookerjee National Institute of Water and Sanitation located?", o: ["West Bengal", "Maharashtra", "New Delhi", "Gujarat"], a: 0 },
+        { q: "The Kolkata Port Trust was officially renamed after Dr. Mookerjee in which year?", o: ["2014", "2018", "2020", "2022"], a: 2 },
+        { q: "Which city hosts the prominent Syama Prasad Mookerjee Stadium built for indoor athletics?", o: ["Kolkata", "Panaji, Goa", "New Delhi", "Mumbai"], a: 1 },
+        { q: "Which sector did Dr. Mookerjee's industrial policy resolution of 1948 heavily emphasize?", o: ["Mixed Economy model", "Complete Privatization", "Pure State Socialism", "Agrarian Supremacy"], a: 0 },
+        { q: "Dr. Mookerjee successfully contested India's historic first General Election in which year?", o: ["1947", "1950", "1951-52", "1955"], a: 2 },
+        { q: "From which Lok Sabha constituency in Bengal was Dr. Mookerjee elected to the 1st Lok Sabha?", o: ["Calcutta South-East", "Midnapore", "Asansol", "Howrah"], a: 0 },
+        { q: "Which major national technological public enterprise was conceived under his tenure as Industry Minister?", o: ["Chittaranjan Locomotive Works", "BHEL", "HAL", "Steel Authority of India"], a: 0 },
+        { q: "Dr. Mookerjee was called to the English Bar in which decade?", o: ["1910s", "1920s", "1930s", "1940s"], a: 1 },
+        { q: "Which historic educational body did Dr. Mookerjee lead as President in 1943?", o: ["All India Education Conference", "Asiatic Society", "Bangiya Sahitya Parishad", "Indian Science Congress"], a: 0 },
+        { q: "Who was the prominent RSS leader with whom Dr. Mookerjee collaborated to form the Jana Sangh?", o: ["M.S. Golwalkar", "K.B. Hedgewar", "Balasaheb Deoras", "Atal Bihari Vajpayee"], a: 0 },
+        { q: "Which vital industrial township grew directly out of Dr. Mookerjee's vision for manufacturing fertilizer?", o: ["Sindri", "Rourkela", "Durgapur", "Bhilai"], a: 0 },
+        { q: "Dr. Mookerjee passed his Master of Arts (M.A.) degree in which subject?", o: ["History", "English", "Indian Vernaculars", "Philosophy"], a: 2 },
+        { q: "Which strategic pass in Kashmir is home to the modern Dr. Syama Prasad Mookerjee Tunnel?", o: ["Chenani-Nashri", "Banihal Pass", "Zojila Pass", "Rohtang Pass"], a: 0 },
+        { q: "Dr. Mookerjee strongly advocated for the creation of which separate state during the chaotic 1947 partition?", o: ["West Bengal", "East Punjab", "Assam", "Tripura"], a: 0 },
+        { q: "What position did Dr. Mookerjee hold within the National Democratic House opposition block in the 1st Parliament?", o: ["Leader of Opposition", "Chief Whip", "Deputy Speaker", "General Secretary"], a: 0 },
+        { q: "Which academic journal did Dr. Mookerjee look after as chief editor during his university days?", o: ["Calcutta Review", "The Bengal Magazine", "Modern Review", "Sanjivani"], a: 0 },
+        { q: "Who arrested Dr. Mookerjee when he crossed the border checkpoint into Jammu & Kashmir in May 1953?", o: ["Sheikh Abdullah's Government", "Indian Army border patrols", "Punjab Police units", "United Nations forces"], a: 0 },
+        { q: "Which community's safety and rights did Dr. Mookerjee intensely campaign for during the Noakhali riots?", o: ["Refugees of East Bengal", "Industrial workers", "Tribals of Assam", "Seamen of Chittanong"], a: 0 },
+        { q: "Where was the inaugural national convention of the Bharatiya Jana Sangh held in 1951?", o: ["New Delhi", "Calcutta", "Nagpur", "Bombay"], a: 0 },
+        { q: "Dr. Mookerjee served as an influential member of which elite constitution-drafting group?", o: ["Constituent Assembly of India", "Radcliffe Commission", "Simon Commission", "Cripps Mission panel"], a: 0 },
+        { q: "Which major national financial institution did Dr. Mookerjee join as a member of its central board early on?", o: ["Reserve Bank of India", "State Bank of India", "Imperial Bank of India", "Bank of Bengal"], a: 2 },
+        { q: "What was the key ideological pillar of Dr. Mookerjee's newly formed Jana Sangh?", o: ["Cultural Nationalism & Integral Humanism", "Proletarian Socialism", "Laissez-faire Capitalism", "Feudal Monarchism"], a: 0 },
+        { q: "Which prominent college in New Delhi is named after Dr. Syama Prasad Mookerjee?", o: ["Syama Prasad Mookerjee College for Women", "Ramjas College", "Hansraj College", "Kirori Mal College"], a: 0 },
+        { q: "Dr. Mookerjee aggressively opposed the partition of which Indian border province?", o: ["Bengal Province", "Punjab Province", "Sindh Province", "Assam Province"], a: 0 },
+        { q: "What specific system did Dr. Mookerjee break by traveling to Kashmir without a mandatory permit?", o: ["Permit System / Permit Raj", "Visa System", "Passport Act", "Inner Line Permit"], a: 0 },
+        { q: "Which legal degree did Dr. Mookerjee hold from the University of Calcutta?", o: ["LL.B. & B.L.", "LL.M.", "Ph.D. in Law", "Doctor of Laws (Honoris Causa)"], a: 0 },
+        { q: "In which month of 1953 did Dr. Mookerjee launch his historic satyagraha march toward Jammu?", o: ["January", "March", "May", "August"], a: 2 },
+        { q: "Who authored the famous biography titled 'Dr. Syama Prasad Mookerjee: A Biography'?", o: ["Balraj Madhok", "L.K. Advani", "Ramachandra Guha", "Bipan Chandra"], a: 0 },
+        { q: "Which historical organization did Dr. Mookerjee represent when he joined the Viceroy's defense council?", o: ["All India Hindu Mahasabha", "Jana Sangh", "Congress Block", "Independent League"], a: 0 },
+        { q: "What was the name of the dynamic medical institution founded by his family where he served as a trustee?", o: ["Chittaranjan Cancer Hospital", "Carmichael Medical College", "School of Tropical Medicine", "SSKM Hospital"], a: 1 },
+        { q: "The historic statement 'Every citizen must feel they are an equal part of this grand nation' is attributed to his speech in which body?", o: ["Constituent Assembly", "Bengal Assembly", "Calcutta University Senate", "Jana Sangh Rally"], a: 0 }
+    ];
+
+    // --- APP ENGINE LOGIC ---
+    let currentIdx = 0;
+    let score = 0;
+    let userName = "";
+    let timerInterval = null;
+    let totalSeconds = 0;
+
+    const inputName = document.getElementById('username');
+    const startBtn = document.getElementById('start-btn');
+    const screenWelcome = document.getElementById('screen-welcome');
+    const screenQuiz = document.getElementById('screen-quiz');
+    const screenReport = document.getElementById('screen-report');
+
+    // Handle button activation based on validation
+    inputName.addEventListener('input', () => {
+        startBtn.disabled = inputName.value.trim().length < 2;
+    });
+
+    startBtn.addEventListener('click', () => {
+        userName = inputName.value.trim();
+        screenWelcome.classList.remove('active');
+        screenQuiz.classList.add('active');
+        startTimer();
+        renderQuestion();
+    });
+
+    function startTimer() {
+        timerInterval = setInterval(() => {
+            totalSeconds++;
+            const mins = String(Math.floor(totalSeconds / 60)).padStart(2, '0');
+            const secs = String(totalSeconds % 60).padStart(2, '0');
+            document.getElementById('timer').innerText = `Time: ${mins}:${secs}`;
+        }, 1000);
+    }
+
+    function renderQuestion() {
+        if (currentIdx >= questions.length) {
+            finishQuiz();
+            return;
+        }
+
+        // Update progress UI elements
+        document.getElementById('question-number').innerText = `Question ${currentIdx + 1} of ${questions.length}`;
+        const pct = (currentIdx / questions.length) * 100;
+        document.getElementById('progress-bar').style.width = `${pct}%`;
+
+        const qData = questions[currentIdx];
+        document.getElementById('question-text').innerText = qData.q;
+        
+        const container = document.getElementById('options-container');
+        container.innerHTML = '';
+
+        qData.o.forEach((opt, idx) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = opt;
+            btn.addEventListener('click', () => evaluateAnswer(idx, btn));
+            container.appendChild(btn);
+        });
+    }
+
+    function evaluateAnswer(selectedIdx, selectedBtn) {
+        clearInterva
